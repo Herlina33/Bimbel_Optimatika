@@ -5334,27 +5334,27 @@ else:
                     """, unsafe_allow_html=True)
                 with wb_right:
                     _render_live_wib_clock(theme="dark", align="right")
-                    btn_col_a, btn_col_b = st.columns(2)
-                    with btn_col_a:
-                        if st.button("+ Siswa Baru", key="dash_btn_add_student", type="secondary", use_container_width=True):
-                            _open_dash_student_dialog()
-                    with btn_col_b:
-                        if "Siswa dan Wali" in allowed_menus:
+                    if "Siswa dan Wali" in allowed_menus:
+                        btn_col_a, btn_col_b = st.columns(2)
+                        with btn_col_a:
+                            if st.button("+ Siswa Baru", key="dash_btn_add_student", type="secondary", use_container_width=True):
+                                _open_dash_student_dialog()
+                        with btn_col_b:
                             if st.button("Data Siswa", key="dash_btn_go_students", type="primary", use_container_width=True):
                                 st.session_state.active_menu = "Siswa dan Wali"
                                 st.rerun()
-                        else:
-                            if st.button("Refresh Data", key="dash_btn_refresh", type="primary", use_container_width=True):
-                                st.rerun()
+                    else:
+                        if st.button("Refresh Data", key="dash_btn_refresh", type="primary", use_container_width=True):
+                            st.rerun()
 
-            if _dialog_decorator is None and st.session_state.get("dash_show_add_student"):
+            if "Siswa dan Wali" in allowed_menus and _dialog_decorator is None and st.session_state.get("dash_show_add_student"):
                 _render_dash_add_student_form(show_heading=True, show_cancel=True)
 
             # ROW 1: 4 KARTU METRIK UTAMA (KPI CARDS) DINAMIS
             try:
                 kpi_student = database.get_dashboard_student_stats()
             except Exception as e:
-                kpi_student = {"students_count": 0, "pra_count": 0, "sd_count": 0, "smp_count": 0, "active_pct": 0}
+                kpi_student = {"students_count": 0, "pra_count": 0, "sd_count": 0, "smp_count": 0, "active_count": 0, "active_pct": 0}
                 st.warning(f"Gagal memuat KPI data siswa dari Neon: {e}")
 
             try:
@@ -5363,7 +5363,7 @@ else:
                 kpi_billing = {"total_masuk_str": "Rp 0", "total_tagihan_str": "Rp 0", "lunas": 0, "belum": 0, "menunggak": 0}
                 st.warning(f"Gagal memuat KPI pembayaran & SPP dari Neon: {e}")
 
-            kc1, kc4 = st.columns(2)
+            kc1, kc_summary, kc4 = st.columns(3)
 
             with kc1:
                 with st.container(border=True):
@@ -5394,6 +5394,60 @@ else:
                                 st.rerun()
                             else:
                                 st.toast("Menu Siswa dan Wali hanya tersedia untuk Administrator.")
+
+            with kc_summary:
+                with st.container(border=True):
+                    st.markdown('<div class="kpi-card-marker kpi-link-green"></div>', unsafe_allow_html=True)
+                    total_st_kpi = int(kpi_student.get("students_count") or 0)
+                    sd_st_kpi = int(kpi_student.get("sd_count") or 0)
+                    smp_st_kpi = int(kpi_student.get("smp_count") or 0)
+                    pra_st_kpi = int(kpi_student.get("pra_count") or 0)
+                    active_cnt_kpi = int(kpi_student.get("active_count") if kpi_student.get("active_count") is not None else round((kpi_student.get("active_pct", 0) / 100) * total_st_kpi))
+                    active_pct_kpi = int(kpi_student.get("active_pct") or 0)
+                    sd_pct_kpi = round((sd_st_kpi / total_st_kpi) * 100) if total_st_kpi > 0 else 0
+                    smp_pct_kpi = round((smp_st_kpi / total_st_kpi) * 100) if total_st_kpi > 0 else 0
+                    pra_pct_kpi = round((pra_st_kpi / total_st_kpi) * 100) if total_st_kpi > 0 else 0
+
+                    pra_bar_html = ""
+                    if pra_st_kpi > 0:
+                        pra_bar_html = (
+                            f'<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:2px;">'
+                            f'<span><strong>PRA</strong></span><span>{pra_st_kpi} siswa ({pra_pct_kpi}%)</span></div>'
+                            f'<div style="height:6px;background:#f1f5f9;border-radius:9999px;overflow:hidden;margin-bottom:6px;">'
+                            f'<div style="width:{pra_pct_kpi}%;height:100%;background:#9333ea;border-radius:9999px;"></div></div>'
+                        )
+
+                    kc_sum_html = textwrap.dedent(f"""
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+                            <span style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#64748b;">RINGKASAN JENJANG &amp; AKTIF</span>
+                            <span style="width:40px;height:40px;border-radius:12px;background:#ecfdf5;color:#059669;display:inline-flex;align-items:center;justify-content:center;font-size:18px;">
+                                <i class="bi bi-bar-chart-fill"></i>
+                            </span>
+                        </div>
+                        <div style="font-size:25px;font-weight:800;color:#059669;line-height:1.15;margin-bottom:8px;">{active_pct_kpi}% Aktif</div>
+                        <div style="margin-bottom:10px;">
+                            {pra_bar_html}
+                            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:2px;">
+                                <span><strong>SD</strong></span><span>{sd_st_kpi} siswa ({sd_pct_kpi}%)</span>
+                            </div>
+                            <div style="height:6px;background:#f1f5f9;border-radius:9999px;overflow:hidden;margin-bottom:6px;">
+                                <div style="width:{sd_pct_kpi}%;height:100%;background:#1e50bb;border-radius:9999px;"></div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:2px;">
+                                <span><strong>SMP</strong></span><span>{smp_st_kpi} siswa ({smp_pct_kpi}%)</span>
+                            </div>
+                            <div style="height:6px;background:#f1f5f9;border-radius:9999px;overflow:hidden;">
+                                <div style="width:{smp_pct_kpi}%;height:100%;background:#6d28d9;border-radius:9999px;"></div>
+                            </div>
+                        </div>
+                        <div style="border-top:1px solid #f1f5f9;margin-bottom:8px;"></div>
+                    """).strip()
+                    st.markdown(kc_sum_html, unsafe_allow_html=True)
+                    fs_l, fs_r = st.columns([1.4, 1])
+                    with fs_l:
+                        st.markdown(f'<span style="font-size:12px;color:#64748b;">Aktif: {active_cnt_kpi} / {total_st_kpi} siswa</span>', unsafe_allow_html=True)
+                    with fs_r:
+                        st.markdown('<div style="text-align:right;font-size:12px;font-weight:600;color:#059669;">Perkembangan</div>', unsafe_allow_html=True)
 
             with kc4:
                 with st.container(border=True):

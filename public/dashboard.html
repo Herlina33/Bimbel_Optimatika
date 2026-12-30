@@ -48,7 +48,7 @@
               <strong id="liveTimeText">17:00:00 WIB</strong>
             </div>
             <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
-              <button type="button" class="btn btn-light btn-sm fw-semibold rounded-3 px-3 shadow-sm text-primary" onclick="bukaModalSiswaBaru()">
+              <button type="button" class="btn btn-light btn-sm fw-semibold rounded-3 px-3 shadow-sm text-primary" id="btnAddStudentDash" onclick="bukaModalSiswaBaru()">
                 <i class="bi bi-person-plus-fill me-1"></i> + Siswa Baru
               </button>
             </div>
@@ -62,7 +62,7 @@
       <div class="row g-3 mb-4">
         
         <!-- KPI 1: PENGELOLAAN DATA SISWA -->
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-4">
           <div class="kpi-card">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-2">
@@ -88,8 +88,41 @@
           </div>
         </div>
 
+        <!-- KPI 2: RINGKASAN JENJANG & SISWA AKTIF -->
+        <div class="col-12 col-md-4">
+          <div class="kpi-card">
+            <div>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="kpi-title">Ringkasan Jenjang & Aktif</span>
+                <div class="kpi-icon-box kpi-icon-green">
+                  <i class="bi bi-bar-chart-fill"></i>
+                </div>
+              </div>
+              <div class="kpi-value text-success" id="kpiSummaryActivePct">0% Aktif</div>
+              <div class="mb-3" id="kpiSummaryBars">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span><strong>SD</strong></span><span id="kpiSummarySdLabel">0 siswa (0%)</span>
+                </div>
+                <div class="task-progress-track mb-2">
+                  <div class="task-progress-bar bg-primary" id="kpiSummarySdBar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span><strong>SMP</strong></span><span id="kpiSummarySmpLabel">0 siswa (0%)</span>
+                </div>
+                <div class="task-progress-track">
+                  <div class="task-progress-bar" id="kpiSummarySmpBar" style="width: 0%; background: #6d28d9;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="pt-2 border-top d-flex justify-content-between align-items-center" style="font-size: 12px;">
+              <span class="text-muted" id="kpiSummaryActiveCount">Aktif: 0 / 0 siswa</span>
+              <span class="fw-semibold" style="color: #059669;">Perkembangan</span>
+            </div>
+          </div>
+        </div>
+
         <!-- KPI 4: STATUS PEMBAYARAN SPP -->
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-4">
           <div class="kpi-card">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-2">
@@ -501,6 +534,12 @@
   <script>
     // 1. Inisialisasi Sidebar Aktif pada Menu 'Dashboard'
     renderSidebar('dashboard');
+    const DASH_ROLE = (localStorage.getItem('optimatika_role') || 'admin').toLowerCase();
+    const CAN_ADD_STUDENT = DASH_ROLE === 'admin';
+    if (!CAN_ADD_STUDENT) {
+      const btnAddDash = document.getElementById('btnAddStudentDash');
+      if (btnAddDash) btnAddDash.style.display = 'none';
+    }
 
     // 2. Real-Time Clock & Date (WIB / Asia/Jakarta)
     function updateClock() {
@@ -652,6 +691,21 @@
             if (d.active_pct !== undefined && document.getElementById('kpiSiswaStatus')) {
               document.getElementById('kpiSiswaStatus').textContent = `Status: ${d.active_pct}% Aktif`;
             }
+            if (d.students_count !== undefined && document.getElementById('kpiSummaryActivePct')) {
+              const total = Number(d.students_count) || 0;
+              const sd = Number(d.sd_count) || 0;
+              const smp = Number(d.smp_count) || 0;
+              const actPct = Number(d.active_pct) || 0;
+              const actCnt = d.active_count !== undefined ? Number(d.active_count) : Math.round((actPct / 100) * total);
+              const sdPct = total > 0 ? Math.round((sd / total) * 100) : 0;
+              const smpPct = total > 0 ? Math.round((smp / total) * 100) : 0;
+              document.getElementById('kpiSummaryActivePct').textContent = `${actPct}% Aktif`;
+              document.getElementById('kpiSummarySdLabel').textContent = `${sd} siswa (${sdPct}%)`;
+              document.getElementById('kpiSummarySdBar').style.width = `${sdPct}%`;
+              document.getElementById('kpiSummarySmpLabel').textContent = `${smp} siswa (${smpPct}%)`;
+              document.getElementById('kpiSummarySmpBar').style.width = `${smpPct}%`;
+              document.getElementById('kpiSummaryActiveCount').textContent = `Aktif: ${actCnt} / ${total} siswa`;
+            }
             if (d.total_masuk_str && document.getElementById('kpiTotalBayar')) {
               document.getElementById('kpiTotalBayar').textContent = d.total_masuk_str;
             } else if (d.total_masuk !== undefined) {
@@ -702,6 +756,7 @@
     }
 
     function bukaModalSiswaBaru() {
+      if (!CAN_ADD_STUDENT) return;
       const alertBox = document.getElementById('alertSiswaBaruDash');
       if (alertBox) alertBox.classList.add('d-none');
       const modal = new bootstrap.Modal(document.getElementById('modalSiswaBaru'));
@@ -709,6 +764,7 @@
     }
 
     function handleSimpanSiswaBaru() {
+      if (!CAN_ADD_STUDENT) return;
       const nama = document.getElementById('dashInputNamaSiswa').value.trim();
       const jenjang = document.getElementById('dashSelectJenjangSiswa').value;
       const wali = document.getElementById('dashInputWaliSiswa').value.trim();
