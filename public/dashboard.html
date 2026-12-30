@@ -83,7 +83,7 @@
               <!-- KPI_SISWA_STATUS_START -->
               <span class="text-muted" id="kpiSiswaStatus">Status: 100% Aktif</span>
               <!-- KPI_SISWA_STATUS_END -->
-              <a href="siswa.html" class="text-decoration-none fw-semibold" style="color: #1e50bb;">Kelola Data &rarr;</a>
+              <a href="siswa.html" id="linkKelolaDataDash" class="text-decoration-none fw-semibold" style="color: #1e50bb;">Kelola Data &rarr;</a>
             </div>
           </div>
         </div>
@@ -99,19 +99,9 @@
                 </div>
               </div>
               <div class="kpi-value text-success" id="kpiSummaryActivePct">0% Aktif</div>
-              <div class="mb-3" id="kpiSummaryBars">
-                <div class="d-flex justify-content-between small text-muted mb-1">
-                  <span><strong>SD</strong></span><span id="kpiSummarySdLabel">0 siswa (0%)</span>
-                </div>
-                <div class="task-progress-track mb-2">
-                  <div class="task-progress-bar bg-primary" id="kpiSummarySdBar" style="width: 0%;"></div>
-                </div>
-                <div class="d-flex justify-content-between small text-muted mb-1">
-                  <span><strong>SMP</strong></span><span id="kpiSummarySmpLabel">0 siswa (0%)</span>
-                </div>
-                <div class="task-progress-track">
-                  <div class="task-progress-bar" id="kpiSummarySmpBar" style="width: 0%; background: #6d28d9;"></div>
-                </div>
+              <div class="kpi-subtitle mb-3" id="kpiSummaryBadges">
+                <span class="badge-tag-pill" style="background:#e6f0ff; color:#1e50bb;" id="kpiSummarySdBadge">SD 0% Aktif</span>
+                <span class="badge-tag-pill" style="background:#ede9fe; color:#6d28d9;" id="kpiSummarySmpBadge">SMP 0% Aktif</span>
               </div>
             </div>
             <div class="pt-2 border-top d-flex justify-content-between align-items-center" style="font-size: 12px;">
@@ -144,7 +134,7 @@
               <!-- KPI_PEMBAYARAN_TOTAL_START -->
               <span class="text-muted" id="kpiTotalTagihan">Total Tagihan: Rp 4.220.000</span>
               <!-- KPI_PEMBAYARAN_TOTAL_END -->
-              <a href="pembayaran.html" class="text-decoration-none fw-semibold" style="color: #d97706;">Kas Masuk &rarr;</a>
+              <a href="pembayaran.html" id="linkKasMasukDash" class="text-decoration-none fw-semibold" style="color: #d97706;">Kas Masuk &rarr;</a>
             </div>
           </div>
         </div>
@@ -216,9 +206,11 @@
               <span class="small text-muted">
                 <i class="bi bi-shield-check text-success me-1"></i> Semua jadwal bebas bentrok tutor dan ruang
               </span>
-              <a href="jadwal.html" onclick="return navigateMenu('Jadwal', 'jadwal.html');" class="btn-outline-custom">
+              <!-- BTN_KELOLA_JADWAL_START -->
+              <a href="jadwal.html" id="btnKelolaSemuaJadwalDash" onclick="return navigateMenu('Jadwal', 'jadwal.html');" class="btn-outline-custom">
                 <span>Kelola Semua Jadwal</span> <i class="bi bi-arrow-right"></i>
               </a>
+              <!-- BTN_KELOLA_JADWAL_END -->
             </div>
           </div>
         </div>
@@ -238,9 +230,11 @@
                 <p class="page-subtitle mb-0" id="sppMonitoringSubtitle">Menampilkan 5 tagihan terbaru dari total 14 tagihan (periode Desember 2026).</p>
                 <!-- DATA_SPP_SUBTITLE_END -->
               </div>
-              <a href="pembayaran.html" onclick="return navigateMenu('Pembayaran', 'pembayaran.html');" class="btn-outline-custom">
+              <!-- BTN_BUKA_KAS_START -->
+              <a href="pembayaran.html" id="btnBukaKasDash" onclick="return navigateMenu('Pembayaran', 'pembayaran.html');" class="btn-outline-custom">
                 <i class="bi bi-receipt"></i> Buka Kas Pembayaran
               </a>
+              <!-- BTN_BUKA_KAS_END -->
             </div>
 
             <!-- Tabel Tagihan Terkini -->
@@ -348,9 +342,11 @@
 
             <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
               <span class="small text-muted">Terintegrasi dengan kwitansi resmi bimbel</span>
-              <a href="tagihan.html" onclick="return navigateMenu('Tagihan', 'tagihan.html');" class="btn-outline-custom">
+              <!-- BTN_TERBITKAN_TAGIHAN_START -->
+              <a href="tagihan.html" id="btnTerbitkanTagihanDash" onclick="return navigateMenu('Tagihan', 'tagihan.html');" class="btn-outline-custom">
                 <span>Terbitkan Tagihan Baru</span> <i class="bi bi-arrow-right"></i>
               </a>
+              <!-- BTN_TERBITKAN_TAGIHAN_END -->
             </div>
           </div>
         </div>
@@ -530,15 +526,37 @@
   <!-- Panggil JavaScript Sidebar Reusable -->
   <script src="js/sidebar.js"></script>
 
+  <!-- Data Jadwal dari Database (terpisah dari skrip UI agar selalu terbaca) -->
+  <script id="dashboardSchedulesData">
+    /* DATA_JADWAL_JSON_START */
+    window.__DASHBOARD_TODAY__ = "Jumat";
+    window.__DASHBOARD_SCHEDULES__ = [{"schedule_id": 8, "day": "Senin", "start_time": "08:00", "end_time": "10:00", "study_group_id": 8, "group_name": "PRIME ( English )", "room_id": 5, "tutor_id": 2, "program_id": 11, "room_name": "RUANG B", "tutor_name": "Kak Siti Aminah, M.Si.", "subject_name": "PRIME ( English )", "program_name": "PRIME ( English )", "program_level": "Prasekolah - SD VI", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 7, "day": "Senin", "start_time": "08:30", "end_time": "10:00", "study_group_id": 7, "group_name": "SADHA SD ( Sains Dan Bahasa )", "room_id": 4, "tutor_id": 8, "program_id": 12, "room_name": "RUANG A", "tutor_name": "Bu Sri Yatun", "subject_name": "SADHA SD ( Sains Dan Bahasa )", "program_name": "SADHA SD ( Sains Dan Bahasa )", "program_level": "SD I - VI", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 9, "day": "Senin", "start_time": "10:00", "end_time": "13:00", "study_group_id": 9, "group_name": "SADHA SMP ( Sains Dan Bahasa )", "room_id": 5, "tutor_id": 4, "program_id": 13, "room_name": "RUANG B", "tutor_name": "Mas Gibran", "subject_name": "SADHA SMP ( Sains Dan Bahasa )", "program_name": "SADHA SMP ( Sains Dan Bahasa )", "program_level": "SMP I - III", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 11, "day": "Selasa", "start_time": "15:00", "end_time": "16:30", "study_group_id": 16, "group_name": "PANCA ( Pandai Membaca )", "room_id": 6, "tutor_id": 7, "program_id": 15, "room_name": "RUANG C", "tutor_name": "Mis Rika Yunita", "subject_name": "PANCA ( Pandai Membaca )", "program_name": "PANCA ( Pandai Membaca )", "program_level": "Prasekolah - SD I", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 10, "day": "Jumat", "start_time": "13:30", "end_time": "16:30", "study_group_id": 15, "group_name": "PRIME ( English )", "room_id": 6, "tutor_id": 2, "program_id": 11, "room_name": "RUANG C", "tutor_name": "Kak Siti Aminah, M.Si.", "subject_name": "PRIME ( English )", "program_name": "PRIME ( English )", "program_level": "Prasekolah - SD VI", "is_ongoing": true, "session_status": "Berlangsung", "status_kind": "ongoing"}];
+    /* DATA_JADWAL_JSON_END */
+  </script>
+
   <!-- Logika Interaktif Dashboard -->
   <script>
-    // 1. Inisialisasi Sidebar Aktif pada Menu 'Dashboard'
-    renderSidebar('dashboard');
-    const DASH_ROLE = (localStorage.getItem('optimatika_role') || 'admin').toLowerCase();
+    // 1. Inisialisasi Sidebar Aktif pada Menu 'Dashboard' (aman saat di-embed di Streamlit iframe)
+    if (typeof renderSidebar === 'function') {
+      renderSidebar('dashboard');
+    }
+    let DASH_ROLE = 'admin';
+    try {
+      DASH_ROLE = (localStorage.getItem('optimatika_role') || 'admin').toLowerCase();
+    } catch (_) {}
     const CAN_ADD_STUDENT = DASH_ROLE === 'admin';
     if (!CAN_ADD_STUDENT) {
-      const btnAddDash = document.getElementById('btnAddStudentDash');
-      if (btnAddDash) btnAddDash.style.display = 'none';
+      [
+        'btnAddStudentDash',
+        'linkKelolaDataDash',
+        'linkKasMasukDash',
+        'btnKelolaSemuaJadwalDash',
+        'btnBukaKasDash',
+        'btnTerbitkanTagihanDash'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
     }
 
     // 2. Real-Time Clock & Date (WIB / Asia/Jakarta)
@@ -571,11 +589,6 @@
     }
     setInterval(updateClock, 1000);
     updateClock();
-
-    <!-- DATA_JADWAL_JSON_START -->
-    window.__DASHBOARD_TODAY__ = "Jumat";
-    window.__DASHBOARD_SCHEDULES__ = [{"schedule_id": 8, "day": "Senin", "start_time": "08:00", "end_time": "10:00", "study_group_id": 8, "group_name": "PRIME ( English )", "room_id": 5, "tutor_id": 2, "program_id": 11, "room_name": "RUANG B", "tutor_name": "Kak Siti Aminah, M.Si.", "subject_name": "PRIME ( English )", "program_name": "PRIME ( English )", "program_level": "Prasekolah - SD VI", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 7, "day": "Senin", "start_time": "08:30", "end_time": "10:00", "study_group_id": 7, "group_name": "SADHA SD ( Sains Dan Bahasa )", "room_id": 4, "tutor_id": 8, "program_id": 12, "room_name": "RUANG A", "tutor_name": "Bu Sri Yatun", "subject_name": "SADHA SD ( Sains Dan Bahasa )", "program_name": "SADHA SD ( Sains Dan Bahasa )", "program_level": "SD I - VI", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 9, "day": "Senin", "start_time": "10:00", "end_time": "13:00", "study_group_id": 9, "group_name": "SADHA SMP ( Sains Dan Bahasa )", "room_id": 5, "tutor_id": 4, "program_id": 13, "room_name": "RUANG B", "tutor_name": "Mas Gibran", "subject_name": "SADHA SMP ( Sains Dan Bahasa )", "program_name": "SADHA SMP ( Sains Dan Bahasa )", "program_level": "SMP I - III", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 11, "day": "Selasa", "start_time": "15:00", "end_time": "16:30", "study_group_id": 16, "group_name": "PANCA ( Pandai Membaca )", "room_id": 6, "tutor_id": 7, "program_id": 15, "room_name": "RUANG C", "tutor_name": "Mis Rika Yunita", "subject_name": "PANCA ( Pandai Membaca )", "program_name": "PANCA ( Pandai Membaca )", "program_level": "Prasekolah - SD I", "is_ongoing": false, "session_status": "Terjadwal", "status_kind": "scheduled"}, {"schedule_id": 10, "day": "Jumat", "start_time": "13:30", "end_time": "16:30", "study_group_id": 15, "group_name": "PRIME ( English )", "room_id": 6, "tutor_id": 2, "program_id": 11, "room_name": "RUANG C", "tutor_name": "Kak Siti Aminah, M.Si.", "subject_name": "PRIME ( English )", "program_name": "PRIME ( English )", "program_level": "Prasekolah - SD VI", "is_ongoing": true, "session_status": "Berlangsung", "status_kind": "ongoing"}];
-    <!-- DATA_JADWAL_JSON_END -->
 
     function escapeDashboardHtml(str) {
       return String(str ?? '')
@@ -693,17 +706,15 @@
             }
             if (d.students_count !== undefined && document.getElementById('kpiSummaryActivePct')) {
               const total = Number(d.students_count) || 0;
-              const sd = Number(d.sd_count) || 0;
-              const smp = Number(d.smp_count) || 0;
               const actPct = Number(d.active_pct) || 0;
               const actCnt = d.active_count !== undefined ? Number(d.active_count) : Math.round((actPct / 100) * total);
-              const sdPct = total > 0 ? Math.round((sd / total) * 100) : 0;
-              const smpPct = total > 0 ? Math.round((smp / total) * 100) : 0;
+              const sdActPct = d.sd_active_pct !== undefined ? Number(d.sd_active_pct) : actPct;
+              const smpActPct = d.smp_active_pct !== undefined ? Number(d.smp_active_pct) : actPct;
               document.getElementById('kpiSummaryActivePct').textContent = `${actPct}% Aktif`;
-              document.getElementById('kpiSummarySdLabel').textContent = `${sd} siswa (${sdPct}%)`;
-              document.getElementById('kpiSummarySdBar').style.width = `${sdPct}%`;
-              document.getElementById('kpiSummarySmpLabel').textContent = `${smp} siswa (${smpPct}%)`;
-              document.getElementById('kpiSummarySmpBar').style.width = `${smpPct}%`;
+              const praBadge = Number(d.pra_count || 0) > 0
+                ? `<span class="badge-tag-pill" style="background:#f3e8ff; color:#7e22ce;">PRA ${Number(d.pra_active_pct ?? actPct)}% Aktif</span> `
+                : '';
+              document.getElementById('kpiSummaryBadges').innerHTML = `${praBadge}<span class="badge-tag-pill" style="background:#e6f0ff; color:#1e50bb;">SD ${sdActPct}% Aktif</span> <span class="badge-tag-pill" style="background:#ede9fe; color:#6d28d9;">SMP ${smpActPct}% Aktif</span>`;
               document.getElementById('kpiSummaryActiveCount').textContent = `Aktif: ${actCnt} / ${total} siswa`;
             }
             if (d.total_masuk_str && document.getElementById('kpiTotalBayar')) {
@@ -735,7 +746,13 @@
         // Fallback default
       }
     }
-    document.addEventListener('DOMContentLoaded', fetchDashboardStats);
+    document.addEventListener('DOMContentLoaded', () => {
+      const selHari = document.getElementById('selectHariJadwal');
+      if (selHari && Array.isArray(window.__DASHBOARD_SCHEDULES__)) {
+        renderJadwalByDay(selHari.value);
+      }
+      fetchDashboardStats();
+    });
 
     function navigateMenu(menuName, fallbackUrl) {
       try {

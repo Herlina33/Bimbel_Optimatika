@@ -5384,16 +5384,16 @@ else:
                         <div style="border-top:1px solid #f1f5f9;margin-bottom:8px;"></div>
                     """).strip()
                     st.markdown(kc1_html, unsafe_allow_html=True)
-                    f1_l, f1_r = st.columns([1.3, 1])
-                    with f1_l:
-                        st.markdown(f'<span style="font-size:12px;color:#64748b;">Status: {kpi_student["active_pct"]}% Aktif</span>', unsafe_allow_html=True)
-                    with f1_r:
-                        if st.button("Kelola Data →", key="kpi_btn_kelola_siswa"):
-                            if "Siswa dan Wali" in allowed_menus:
+                    if "Siswa dan Wali" in allowed_menus:
+                        f1_l, f1_r = st.columns([1.3, 1])
+                        with f1_l:
+                            st.markdown(f'<span style="font-size:12px;color:#64748b;">Status: {kpi_student["active_pct"]}% Aktif</span>', unsafe_allow_html=True)
+                        with f1_r:
+                            if st.button("Kelola Data →", key="kpi_btn_kelola_siswa"):
                                 st.session_state.active_menu = "Siswa dan Wali"
                                 st.rerun()
-                            else:
-                                st.toast("Menu Siswa dan Wali hanya tersedia untuk Administrator.")
+                    else:
+                        st.markdown(f'<span style="font-size:12px;color:#64748b;">Status: {kpi_student["active_pct"]}% Aktif</span>', unsafe_allow_html=True)
 
             with kc_summary:
                 with st.container(border=True):
@@ -5404,44 +5404,28 @@ else:
                     pra_st_kpi = int(kpi_student.get("pra_count") or 0)
                     active_cnt_kpi = int(kpi_student.get("active_count") if kpi_student.get("active_count") is not None else round((kpi_student.get("active_pct", 0) / 100) * total_st_kpi))
                     active_pct_kpi = int(kpi_student.get("active_pct") or 0)
-                    sd_pct_kpi = round((sd_st_kpi / total_st_kpi) * 100) if total_st_kpi > 0 else 0
-                    smp_pct_kpi = round((smp_st_kpi / total_st_kpi) * 100) if total_st_kpi > 0 else 0
-                    pra_pct_kpi = round((pra_st_kpi / total_st_kpi) * 100) if total_st_kpi > 0 else 0
+                    sd_active_pct_kpi = int(kpi_student.get("sd_active_pct") if kpi_student.get("sd_active_pct") is not None else active_pct_kpi)
+                    smp_active_pct_kpi = int(kpi_student.get("smp_active_pct") if kpi_student.get("smp_active_pct") is not None else active_pct_kpi)
+                    pra_active_pct_kpi = int(kpi_student.get("pra_active_pct") if kpi_student.get("pra_active_pct") is not None else active_pct_kpi)
 
-                    pra_bar_html = ""
-                    if pra_st_kpi > 0:
-                        pra_bar_html = (
-                            f'<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:2px;">'
-                            f'<span><strong>PRA</strong></span><span>{pra_st_kpi} siswa ({pra_pct_kpi}%)</span></div>'
-                            f'<div style="height:6px;background:#f1f5f9;border-radius:9999px;overflow:hidden;margin-bottom:6px;">'
-                            f'<div style="width:{pra_pct_kpi}%;height:100%;background:#9333ea;border-radius:9999px;"></div></div>'
-                        )
+                    pra_pill_sum = (
+                        f'<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#f3e8ff;color:#7e22ce;">PRA {pra_active_pct_kpi}% Aktif</span>'
+                        if pra_st_kpi > 0 else ""
+                    )
 
-                    kc_sum_html = textwrap.dedent(f"""
-                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-                            <span style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#64748b;">RINGKASAN JENJANG &amp; AKTIF</span>
-                            <span style="width:40px;height:40px;border-radius:12px;background:#ecfdf5;color:#059669;display:inline-flex;align-items:center;justify-content:center;font-size:18px;">
-                                <i class="bi bi-bar-chart-fill"></i>
-                            </span>
-                        </div>
-                        <div style="font-size:25px;font-weight:800;color:#059669;line-height:1.15;margin-bottom:8px;">{active_pct_kpi}% Aktif</div>
-                        <div style="margin-bottom:10px;">
-                            {pra_bar_html}
-                            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:2px;">
-                                <span><strong>SD</strong></span><span>{sd_st_kpi} siswa ({sd_pct_kpi}%)</span>
-                            </div>
-                            <div style="height:6px;background:#f1f5f9;border-radius:9999px;overflow:hidden;margin-bottom:6px;">
-                                <div style="width:{sd_pct_kpi}%;height:100%;background:#1e50bb;border-radius:9999px;"></div>
-                            </div>
-                            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:2px;">
-                                <span><strong>SMP</strong></span><span>{smp_st_kpi} siswa ({smp_pct_kpi}%)</span>
-                            </div>
-                            <div style="height:6px;background:#f1f5f9;border-radius:9999px;overflow:hidden;">
-                                <div style="width:{smp_pct_kpi}%;height:100%;background:#6d28d9;border-radius:9999px;"></div>
-                            </div>
-                        </div>
-                        <div style="border-top:1px solid #f1f5f9;margin-bottom:8px;"></div>
-                    """).strip()
+                    kc_sum_html = (
+                        f'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">'
+                        f'<span style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#64748b;">RINGKASAN JENJANG &amp; AKTIF</span>'
+                        f'<span style="width:40px;height:40px;border-radius:12px;background:#ecfdf5;color:#059669;display:inline-flex;align-items:center;justify-content:center;font-size:18px;">'
+                        f'<i class="bi bi-bar-chart-fill"></i></span></div>'
+                        f'<div style="font-size:25px;font-weight:800;color:#059669;line-height:1.15;margin-bottom:8px;">{active_pct_kpi}% Aktif</div>'
+                        f'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">'
+                        f'{pra_pill_sum}'
+                        f'<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#e6f0ff;color:#1e50bb;">SD {sd_active_pct_kpi}% Aktif</span>'
+                        f'<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#ede9fe;color:#6d28d9;">SMP {smp_active_pct_kpi}% Aktif</span>'
+                        f'</div>'
+                        f'<div style="border-top:1px solid #f1f5f9;margin-bottom:8px;"></div>'
+                    )
                     st.markdown(kc_sum_html, unsafe_allow_html=True)
                     fs_l, fs_r = st.columns([1.4, 1])
                     with fs_l:
@@ -5464,16 +5448,16 @@ else:
                         <div style="border-top:1px solid #f1f5f9;margin-bottom:8px;"></div>
                     """).strip()
                     st.markdown(kc4_html, unsafe_allow_html=True)
-                    f4_l, f4_r = st.columns([1.45, 1])
-                    with f4_l:
-                        st.markdown(f'<span style="font-size:12px;color:#64748b;">Total Tagihan: {html.escape(kpi_billing["total_tagihan_str"])}</span>', unsafe_allow_html=True)
-                    with f4_r:
-                        if st.button("Kas Masuk →", key="kpi_btn_kas_masuk"):
-                            if "Pembayaran" in allowed_menus:
+                    if "Pembayaran" in allowed_menus:
+                        f4_l, f4_r = st.columns([1.45, 1])
+                        with f4_l:
+                            st.markdown(f'<span style="font-size:12px;color:#64748b;">Total Tagihan: {html.escape(kpi_billing["total_tagihan_str"])}</span>', unsafe_allow_html=True)
+                        with f4_r:
+                            if st.button("Kas Masuk →", key="kpi_btn_kas_masuk"):
                                 st.session_state.active_menu = "Pembayaran"
                                 st.rerun()
-                            else:
-                                st.toast("Menu Pembayaran hanya tersedia untuk Administrator.")
+                    else:
+                        st.markdown(f'<span style="font-size:12px;color:#64748b;">Total Tagihan: {html.escape(kpi_billing["total_tagihan_str"])}</span>', unsafe_allow_html=True)
 
             try:
                 dash_sched_payload = database.get_dashboard_schedules()
@@ -5498,6 +5482,12 @@ else:
 
             raw_html = database.strip_dashboard_welcome_banner(raw_html)
             raw_html = database.strip_dashboard_kpi_row(raw_html)
+            if "Jadwal" not in allowed_menus:
+                raw_html = database.strip_dashboard_manage_jadwal_button(raw_html)
+            if "Pembayaran" not in allowed_menus:
+                raw_html = database.strip_dashboard_buka_kas_button(raw_html)
+            if "Tagihan" not in allowed_menus:
+                raw_html = database.strip_dashboard_terbitkan_tagihan_button(raw_html)
 
         # Sisipkan CSS asli + reset margin-left sidebar agar pas di area konten Streamlit
         css_path = os.path.join(PUBLIC_DIR, 'css', 'style.css')

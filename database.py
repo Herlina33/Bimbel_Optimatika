@@ -598,11 +598,18 @@ def _compute_session_status(day_str, start_str, end_str, now_wib=None):
     """Menentukan status sesi belajar ('Berlangsung', 'Selesai', 'Malam Ini', 'Akan Datang', atau 'Terjadwal')."""
     if now_wib is None:
         now_wib = datetime.now(timezone(timedelta(hours=7)))
-    hari_ini = HARI_ID.get(now_wib.weekday(), "")
+    today_wd = now_wib.weekday()
+    hari_ini = HARI_ID.get(today_wd, "")
     jam_sekarang = now_wib.strftime("%H:%M")
     d_clean = str(day_str or "").strip()
     s_clean = str(start_str or "").strip()
     e_clean = str(end_str or "").strip()
+
+    day_index = {name.lower(): idx for idx, name in HARI_ID.items()}
+    sched_wd = day_index.get(d_clean.lower())
+
+    if sched_wd is not None and sched_wd < today_wd:
+        return "Selesai", "done"
 
     if d_clean.lower() == hari_ini.lower() and s_clean and e_clean:
         if s_clean <= jam_sekarang <= e_clean:
@@ -767,20 +774,24 @@ def inject_dashboard_jadwal_html(raw_html, payload=None):
             raw_html,
         )
 
-    json_start = "<!-- DATA_JADWAL_JSON_START -->"
-    json_end = "<!-- DATA_JADWAL_JSON_END -->"
-    if json_start in raw_html and json_end in raw_html:
-        safe_sched_json = json.dumps(all_scheds).replace("</", "<\\/")
-        safe_today_json = json.dumps(hari_ini)
-        payload_block = (
-            f"{json_start}\n"
-            f"    window.__DASHBOARD_TODAY__ = {safe_today_json};\n"
-            f"    window.__DASHBOARD_SCHEDULES__ = {safe_sched_json};\n"
-            f"    {json_end}"
-        )
-        before_j = raw_html.split(json_start, 1)[0]
-        after_j = raw_html.split(json_end, 1)[1]
-        raw_html = f"{before_j}{payload_block}{after_j}"
+    json_markers = (
+        ("/* DATA_JADWAL_JSON_START */", "/* DATA_JADWAL_JSON_END */"),
+        ("<!-- DATA_JADWAL_JSON_START -->", "<!-- DATA_JADWAL_JSON_END -->"),
+    )
+    for json_start, json_end in json_markers:
+        if json_start in raw_html and json_end in raw_html:
+            safe_sched_json = json.dumps(all_scheds, default=str).replace("</", "<\\/")
+            safe_today_json = json.dumps(hari_ini)
+            payload_block = (
+                f"/* DATA_JADWAL_JSON_START */\n"
+                f"    window.__DASHBOARD_TODAY__ = {safe_today_json};\n"
+                f"    window.__DASHBOARD_SCHEDULES__ = {safe_sched_json};\n"
+                f"    /* DATA_JADWAL_JSON_END */"
+            )
+            before_j = raw_html.split(json_start, 1)[0]
+            after_j = raw_html.split(json_end, 1)[1]
+            raw_html = f"{before_j}{payload_block}{after_j}"
+            break
 
     return raw_html
 
@@ -793,23 +804,42 @@ def get_dashboard_student_stats(students=None):
     sd_cnt = 0
     smp_cnt = 0
     pra_cnt = 0
+    sd_aktif_cnt = 0
+    smp_aktif_cnt = 0
+    pra_aktif_cnt = 0
     aktif_cnt = 0
     for st_row in students:
         lvl = str(st_row.get("level") or "").upper()
+        is_aktif = str(st_row.get("status") or "Aktif").strip().lower() == "aktif"
         if "SMP" in lvl:
             smp_cnt += 1
+            if is_aktif:
+                smp_aktif_cnt += 1
         elif "PRA" in lvl:
             pra_cnt += 1
+            if is_aktif:
+                pra_aktif_cnt += 1
         else:
             sd_cnt += 1
-        if str(st_row.get("status") or "Aktif").strip().lower() == "aktif":
+            if is_aktif:
+                sd_aktif_cnt += 1
+        if is_aktif:
             aktif_cnt += 1
     active_pct = round((aktif_cnt / total) * 100) if total > 0 else 0
+    sd_active_pct = round((sd_aktif_cnt / sd_cnt) * 100) if sd_cnt > 0 else 0
+    smp_active_pct = round((smp_aktif_cnt / smp_cnt) * 100) if smp_cnt > 0 else 0
+    pra_active_pct = round((pra_aktif_cnt / pra_cnt) * 100) if pra_cnt > 0 else 0
     return {
         "students_count": total,
         "sd_count": sd_cnt,
         "smp_count": smp_cnt,
         "pra_count": pra_cnt,
+        "sd_active_count": sd_aktif_cnt,
+        "smp_active_count": smp_aktif_cnt,
+        "pra_active_count": pra_aktif_cnt,
+        "sd_active_pct": sd_active_pct,
+        "smp_active_pct": smp_active_pct,
+        "pra_active_pct": pra_active_pct,
         "active_count": aktif_cnt,
         "active_pct": active_pct,
     }
@@ -935,6 +965,39 @@ def strip_dashboard_kpi_row(raw_html):
         before_r = raw_html.split(kpi_row_start, 1)[0]
         after_r = raw_html.split(kpi_row_end, 1)[1]
         raw_html = f"{before_r}{after_r}"
+    return raw_html
+
+
+def strip_dashboard_manage_jadwal_button(raw_html):
+    """Menghapus tombol Kelola Semua Jadwal dari kartu jadwal dashboard untuk role non-admin (mis. Pemilik)."""
+    btn_start = "<!-- BTN_KELOLA_JADWAL_START -->"
+    btn_end = "<!-- BTN_KELOLA_JADWAL_END -->"
+    if btn_start in raw_html and btn_end in raw_html:
+        before_b = raw_html.split(btn_start, 1)[0]
+        after_b = raw_html.split(btn_end, 1)[1]
+        raw_html = f"{before_b}{after_b}"
+    return raw_html
+
+
+def strip_dashboard_buka_kas_button(raw_html):
+    """Menghapus tombol Buka Kas Pembayaran dari kartu Monitoring SPP untuk role non-admin (mis. Pemilik)."""
+    btn_start = "<!-- BTN_BUKA_KAS_START -->"
+    btn_end = "<!-- BTN_BUKA_KAS_END -->"
+    if btn_start in raw_html and btn_end in raw_html:
+        before_b = raw_html.split(btn_start, 1)[0]
+        after_b = raw_html.split(btn_end, 1)[1]
+        raw_html = f"{before_b}{after_b}"
+    return raw_html
+
+
+def strip_dashboard_terbitkan_tagihan_button(raw_html):
+    """Menghapus tombol Terbitkan Tagihan Baru dari kartu Monitoring SPP untuk role non-admin (mis. Pemilik)."""
+    btn_start = "<!-- BTN_TERBITKAN_TAGIHAN_START -->"
+    btn_end = "<!-- BTN_TERBITKAN_TAGIHAN_END -->"
+    if btn_start in raw_html and btn_end in raw_html:
+        before_b = raw_html.split(btn_start, 1)[0]
+        after_b = raw_html.split(btn_end, 1)[1]
+        raw_html = f"{before_b}{after_b}"
     return raw_html
 
 
