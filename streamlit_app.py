@@ -5329,7 +5329,7 @@ else:
                             Selamat Datang di Portal Admin Optimatika
                         </div>
                         <div style="font-size: 13.5px; color: rgba(255,255,255,0.68); line-height: 1.5; max-width: 680px;">
-                            Pusat monitoring dan pengelolaan operasional bimbel: pantau data siswa, jalannya jadwal bimbingan, evaluasi tugas modul, serta status tagihan &amp; pembayaran SPP secara real-time.
+                            Pusat monitoring dan pengelolaan operasional bimbel: pantau data siswa, jalannya jadwal bimbingan, serta status tagihan &amp; pembayaran SPP secara real-time.
                         </div>
                     """, unsafe_allow_html=True)
                 with wb_right:
@@ -5363,7 +5363,7 @@ else:
                 kpi_billing = {"total_masuk_str": "Rp 0", "total_tagihan_str": "Rp 0", "lunas": 0, "belum": 0, "menunggak": 0}
                 st.warning(f"Gagal memuat KPI pembayaran & SPP dari Neon: {e}")
 
-            kc1, kc3, kc4 = st.columns(3)
+            kc1, kc4 = st.columns(2)
 
             with kc1:
                 with st.container(border=True):
@@ -5394,27 +5394,6 @@ else:
                                 st.rerun()
                             else:
                                 st.toast("Menu Siswa dan Wali hanya tersedia untuk Administrator.")
-
-            with kc3:
-                with st.container(border=True):
-                    st.markdown('<div class="kpi-card-marker kpi-link-purple"></div>', unsafe_allow_html=True)
-                    kc3_html = textwrap.dedent("""
-                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-                            <span style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#64748b;">PENGELOLAAN TUGAS</span>
-                            <span style="width:40px;height:40px;border-radius:12px;background:#f5f3ff;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-size:18px;">
-                                <i class="bi bi-journal-bookmark-fill"></i>
-                            </span>
-                        </div>
-                        <div style="font-size:25px;font-weight:800;color:#121826;line-height:1.15;margin-bottom:8px;">4 Tugas Aktif</div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#f5f3ff;color:#7c3aed;">82% Terkumpul</span><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#fef3c7;color:#b45309;">1 Butuh Koreksi</span></div>
-                        <div style="border-top:1px solid #f1f5f9;margin-bottom:8px;"></div>
-                    """).strip()
-                    st.markdown(kc3_html, unsafe_allow_html=True)
-                    f3_l, f3_r = st.columns([1.2, 1])
-                    with f3_l:
-                        st.markdown('<span style="font-size:12px;color:#64748b;">Semua jenjang</span>', unsafe_allow_html=True)
-                    with f3_r:
-                        st.markdown('<div style="text-align:right;font-size:12px;font-weight:600;color:#7c3aed;">Modul &amp; Tugas</div>', unsafe_allow_html=True)
 
             with kc4:
                 with st.container(border=True):

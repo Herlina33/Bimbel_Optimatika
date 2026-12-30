@@ -36,7 +36,7 @@
               Selamat Datang di Portal Admin Optimatika
             </h1>
             <p class="mb-0 text-white-50" style="font-size: 14px; max-width: 680px; line-height: 1.5;">
-              Pusat monitoring dan pengelolaan operasional bimbel: pantau data siswa, jalannya jadwal bimbingan, evaluasi tugas modul, serta status tagihan & pembayaran SPP secara real-time.
+              Pusat monitoring dan pengelolaan operasional bimbel: pantau data siswa, jalannya jadwal bimbingan, serta status tagihan & pembayaran SPP secara real-time.
             </p>
           </div>
           <div class="col-lg-4 text-lg-end">
@@ -51,9 +51,6 @@
               <button type="button" class="btn btn-light btn-sm fw-semibold rounded-3 px-3 shadow-sm text-primary" onclick="bukaModalSiswaBaru()">
                 <i class="bi bi-person-plus-fill me-1"></i> + Siswa Baru
               </button>
-              <button type="button" class="btn btn-primary btn-sm fw-semibold rounded-3 px-3 shadow-sm border border-light border-opacity-25" onclick="bukaModalTugas()">
-                <i class="bi bi-journal-plus me-1"></i> + Beri Tugas
-              </button>
             </div>
           </div>
         </div>
@@ -65,7 +62,7 @@
       <div class="row g-3 mb-4">
         
         <!-- KPI 1: PENGELOLAAN DATA SISWA -->
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-6">
           <div class="kpi-card">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-2">
@@ -91,31 +88,8 @@
           </div>
         </div>
 
-        <!-- KPI 3: PENGELOLAAN TUGAS SISWA -->
-        <div class="col-12 col-md-4">
-          <div class="kpi-card">
-            <div>
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="kpi-title">Pengelolaan Tugas</span>
-                <div class="kpi-icon-box kpi-icon-purple">
-                  <i class="bi bi-journal-bookmark-fill"></i>
-                </div>
-              </div>
-              <div class="kpi-value" id="kpiTugasCount">4 Tugas Aktif</div>
-              <div class="kpi-subtitle mb-3">
-                <span class="badge-tag-pill" style="background:#f5f3ff; color:#7c3aed;">82% Terkumpul</span>
-                <span class="badge-tag-pill" style="background:#fef3c7; color:#b45309;">1 Butuh Koreksi</span>
-              </div>
-            </div>
-            <div class="pt-2 border-top d-flex justify-content-between align-items-center" style="font-size: 12px;">
-              <span class="text-muted">Semua jenjang</span>
-              <a href="javascript:void(0)" onclick="bukaModalTugas()" class="text-decoration-none fw-semibold" style="color: #7c3aed;">+ Buat Tugas &rarr;</a>
-            </div>
-          </div>
-        </div>
-
         <!-- KPI 4: STATUS PEMBAYARAN SPP -->
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-6">
           <div class="kpi-card">
             <div>
               <div class="d-flex justify-content-between align-items-start mb-2">
@@ -216,138 +190,6 @@
           </div>
         </div>
 
-      </div>
-
-      <!-- ROW 3: PENGELOLAAN TUGAS SISWA & MODUL (ASSIGNMENTS) -->
-      <div class="custom-card mb-4" id="sectionTugasSiswa">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <div>
-            <div class="card-heading mb-1">Pengelolaan Tugas & Evaluasi Siswa</div>
-            <p class="page-subtitle mb-0">Pantau tugas modul, tenggat waktu (deadline), dan tingkat pengumpulan per mata pelajaran.</p>
-          </div>
-          <div class="d-flex gap-2">
-            <!-- Filter Kategori Tugas -->
-            <select class="form-select-custom py-1 px-3" style="width: auto; height: 40px; font-size: 13.5px;" id="filterJenjangTugas" onchange="filterTugasByJenjang(this.value)">
-              <option value="semua" selected>Semua Jenjang</option>
-              <option value="SD">Jenjang SD</option>
-              <option value="SMP">Jenjang SMP</option>
-            </select>
-            <!-- Tombol Beri Tugas Baru -->
-            <button type="button" class="btn-primary-custom" onclick="bukaModalTugas()" style="height: 40px; padding: 0 20px;">
-              <i class="bi bi-plus-lg me-1"></i> Beri Tugas Baru
-            </button>
-          </div>
-        </div>
-
-        <!-- Tabel Daftar Tugas -->
-        <div class="table-responsive-custom">
-          <table class="custom-table" id="tableTugasSiswa">
-            <thead>
-              <tr>
-                <th style="width: 30%;">JUDUL TUGAS & INSTRUKSI</th>
-                <th style="width: 18%;">PROGRAM / KELAS</th>
-                <th style="width: 16%;">TUTOR PENANGGUNG JAWAB</th>
-                <th style="width: 14%;">BATAS WAKTU</th>
-                <th style="width: 12%;">PENGUMPULAN</th>
-                <th style="width: 10%; text-align: right;">STATUS</th>
-              </tr>
-            </thead>
-            <tbody id="listTugasBody">
-              <!-- Tugas 1: Aljabar Linear -->
-              <tr data-level="SMP">
-                <td>
-                  <div class="fw-bold text-dark">Latihan Aljabar & Persamaan Linear Bab 4</div>
-                  <div class="small text-muted">Kerjakan soal 1-15 pada modul halaman 42. Upload foto langkah pengerjaan.</div>
-                </td>
-                <td>
-                  <span class="badge-level badge-smp">SMP</span>
-                  <div class="small text-muted mt-1">Matematika SMP 1</div>
-                </td>
-                <td>
-                  <div class="fw-semibold">Kak Budi Santoso, S.Pd.</div>
-                  <div class="small text-muted">Matematika</div>
-                </td>
-                <td>
-                  <span class="text-danger fw-semibold small"><i class="bi bi-clock-history me-1"></i>Hari Ini, 23:59</span>
-                </td>
-                <td>
-                  <div class="d-flex justify-content-between align-items-center small mb-1">
-                    <span class="fw-bold">8/10 Siswa</span>
-                    <span class="text-muted">80%</span>
-                  </div>
-                  <div class="task-progress-track">
-                    <div class="task-progress-bar bg-primary" style="width: 80%;"></div>
-                  </div>
-                </td>
-                <td class="text-end">
-                  <span class="badge-status badge-status-belum">Berjalan</span>
-                </td>
-              </tr>
-
-              <!-- Tugas 2: Calistung -->
-              <tr data-level="SD">
-                <td>
-                  <div class="fw-bold text-dark">Membaca Lancar Suku Kata & Angka</div>
-                  <div class="small text-muted">Latihan dikte 5 kalimat terpandu dan penjumlahan puluhan dengan sempoa.</div>
-                </td>
-                <td>
-                  <span class="badge-level">SD</span>
-                  <div class="small text-muted mt-1">Calistung 1</div>
-                </td>
-                <td>
-                  <div class="fw-semibold">Kak Budi Santoso, S.Pd.</div>
-                  <div class="small text-muted">Dasar Berhitung</div>
-                </td>
-                <td>
-                  <span class="text-dark fw-semibold small"><i class="bi bi-calendar3 me-1"></i>Besok, 17:00</span>
-                </td>
-                <td>
-                  <div class="d-flex justify-content-between align-items-center small mb-1">
-                    <span class="fw-bold text-success">5/5 Siswa</span>
-                    <span class="text-success fw-bold">100%</span>
-                  </div>
-                  <div class="task-progress-track">
-                    <div class="task-progress-bar bg-success" style="width: 100%;"></div>
-                  </div>
-                </td>
-                <td class="text-end">
-                  <span class="badge-status badge-status-lunas">Selesai Dinilai</span>
-                </td>
-              </tr>
-
-              <!-- Tugas 4: IPA Fluida -->
-              <tr data-level="SMP">
-                <td>
-                  <div class="fw-bold text-dark">Laporan Praktikum Sederhana Fluida Statis</div>
-                  <div class="small text-muted">Amati hukum Archimedes dengan percobaan air garam dan telur di rumah.</div>
-                </td>
-                <td>
-                  <span class="badge-level badge-smp">SMP</span>
-                  <div class="small text-muted mt-1">IPA Terpadu 1</div>
-                </td>
-                <td>
-                  <div class="fw-semibold">Kak Siti Aminah, M.Si.</div>
-                  <div class="small text-muted">Fisika Terpadu</div>
-                </td>
-                <td>
-                  <span class="text-muted fw-semibold small"><i class="bi bi-calendar3 me-1"></i>14 Nov 2026</span>
-                </td>
-                <td>
-                  <div class="d-flex justify-content-between align-items-center small mb-1">
-                    <span class="fw-bold">2/6 Siswa</span>
-                    <span class="text-muted">33%</span>
-                  </div>
-                  <div class="task-progress-track">
-                    <div class="task-progress-bar bg-info" style="width: 33%;"></div>
-                  </div>
-                </td>
-                <td class="text-end">
-                  <span class="badge-status badge-status-belum">Berjalan</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
       </div>
 
       <!-- ROW 4: DUA KOLOM (MONITORING SPP + AKTIVITAS TERKINI) -->
@@ -485,7 +327,7 @@
           <div class="custom-card h-100 mb-0 d-flex flex-column justify-content-between">
             <div>
               <div class="card-heading mb-1">Log Aktivitas Bimbel Terbaru</div>
-              <p class="page-subtitle mb-3">Pembaruan sistem, tugas, dan pembayaran.</p>
+              <p class="page-subtitle mb-3">Pembaruan sistem dan pembayaran.</p>
 
               <!-- Timeline Aktivitas -->
               <div class="activity-feed-list">
@@ -498,18 +340,6 @@
                     <div class="small fw-bold text-dark">Pembayaran SPP Alya Putri Diterima</div>
                     <div class="small text-muted">Nominal Rp 350.000 via Transfer Bank, kwitansi KWT-2026-001 terbit.</div>
                     <div class="text-muted" style="font-size: 11px;">45 menit yang lalu</div>
-                  </div>
-                </div>
-
-                <!-- Item 3 -->
-                <div class="activity-item">
-                  <div class="activity-icon-badge bg-purple bg-opacity-10 text-purple" style="background:#f5f3ff; color:#7c3aed;">
-                    <i class="bi bi-journal-check"></i>
-                  </div>
-                  <div>
-                    <div class="small fw-bold text-dark">Tugas Baru Diterbitkan: Tryout TPS UTBK</div>
-                    <div class="small text-muted">Kak Rizky menugaskan paket TPS 20 butir soal untuk persiapan UTBK.</div>
-                    <div class="text-muted" style="font-size: 11px;">2 jam yang lalu</div>
                   </div>
                 </div>
 
@@ -561,88 +391,6 @@
       </div>
 
     </main>
-  </div>
-
-  <!-- ========================================================
-       MODAL 1: BERI TUGAS BARU (ASSIGNMENT MODAL)
-  ======================================================== -->
-  <div class="modal fade" id="modalTugasBaru" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
-      <div class="modal-content rounded-4 border-0 shadow">
-        <div class="modal-header border-bottom-0 pb-0">
-          <div class="d-flex align-items-center gap-2">
-            <div class="p-2 rounded-3" style="background-color: #f5f3ff; color: #7c3aed;">
-              <i class="bi bi-journal-plus fs-4"></i>
-            </div>
-            <div>
-              <h5 class="modal-title fw-bold" style="font-size: 18px; color: #121826;">Beri Tugas / Modul Baru</h5>
-              <p class="text-muted small mb-0">Tugaskan latihan soal modul untuk siswa bimbingan</p>
-            </div>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body py-4">
-          <form id="formBeriTugas" onsubmit="event.preventDefault(); handleSimpanTugasBaru();">
-            
-            <!-- Judul Tugas -->
-            <div class="mb-3">
-              <label for="inputJudulTugas" class="form-label-custom">Judul Tugas</label>
-              <input type="text" class="form-control-custom" id="inputJudulTugas" placeholder="contoh: Latihan Trigonometri Sudut Istimewa" required>
-            </div>
-
-            <div class="row g-3 mb-3">
-              <!-- Program Belajar -->
-              <div class="col-12 col-md-6">
-                <label for="selectProgramTugas" class="form-label-custom">Program Belajar</label>
-                <select class="form-select-custom" id="selectProgramTugas" required>
-                  <option value="Calistung (SD)">Calistung (SD)</option>
-                  <option value="Matematika SD (SD)">Matematika SD (SD)</option>
-                  <option value="Matematika SMP (SMP)" selected>Matematika SMP (SMP)</option>
-                  <option value="IPA Terpadu (SMP)">IPA Terpadu (SMP)</option>
-                </select>
-              </div>
-
-              <!-- Tutor Pengampu -->
-              <div class="col-12 col-md-6">
-                <label for="selectTutorTugas" class="form-label-custom">Tutor Pengampu</label>
-                <select class="form-select-custom" id="selectTutorTugas" required>
-                  <option value="Kak Budi Santoso, S.Pd." selected>Kak Budi Santoso, S.Pd.</option>
-                  <option value="Kak Siti Aminah, M.Si.">Kak Siti Aminah, M.Si.</option>
-                  <option value="Kak Rizky Pratama, S.Si.">Kak Rizky Pratama, S.Si.</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="row g-3 mb-3">
-              <!-- Batas Waktu / Deadline -->
-              <div class="col-12 col-md-6">
-                <label for="inputDeadlineTugas" class="form-label-custom">Batas Waktu (Deadline)</label>
-                <input type="text" class="form-control-custom" id="inputDeadlineTugas" placeholder="contoh: Besok, 23:59 atau 15 Nov" required>
-              </div>
-
-              <!-- Estimasi Siswa Penerima -->
-              <div class="col-12 col-md-6">
-                <label for="inputJumlahSiswaTugas" class="form-label-custom">Target Siswa</label>
-                <input type="number" class="form-control-custom" id="inputJumlahSiswaTugas" value="8" min="1" max="50">
-              </div>
-            </div>
-
-            <!-- Instruksi / Deskripsi Tugas -->
-            <div class="mb-4">
-              <label for="inputDeskripsiTugas" class="form-label-custom">Petunjuk / Deskripsi Tugas</label>
-              <textarea class="form-control-custom" id="inputDeskripsiTugas" rows="3" placeholder="Tuliskan petunjuk pengerjaan modul atau batas pengumpulan..." style="height: auto;"></textarea>
-            </div>
-
-            <div class="d-flex gap-2 justify-content-end">
-              <button type="button" class="btn btn-light rounded-3 px-3 fw-semibold text-muted" data-bs-dismiss="modal">Batal</button>
-              <button type="submit" class="btn-primary-custom" style="padding: 0 24px;">
-                <i class="bi bi-send-check me-1"></i> Terbitkan Tugas
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- ========================================================
@@ -904,9 +652,6 @@
             if (d.active_pct !== undefined && document.getElementById('kpiSiswaStatus')) {
               document.getElementById('kpiSiswaStatus').textContent = `Status: ${d.active_pct}% Aktif`;
             }
-            if (d.assignments_count !== undefined) {
-              document.getElementById('kpiTugasCount').textContent = `${d.assignments_count} Tugas Aktif`;
-            }
             if (d.total_masuk_str && document.getElementById('kpiTotalBayar')) {
               document.getElementById('kpiTotalBayar').textContent = d.total_masuk_str;
             } else if (d.total_masuk !== undefined) {
@@ -1007,111 +752,6 @@
           alertBox.textContent = `Gagal menghubungi server: ${err.message}`;
           alertBox.classList.remove('d-none');
         });
-    }
-
-    // 6. Modal Beri Tugas Baru
-    function bukaModalTugas() {
-      const modal = new bootstrap.Modal(document.getElementById('modalTugasBaru'));
-      modal.show();
-    }
-
-    function handleSimpanTugasBaru() {
-      const judul = document.getElementById('inputJudulTugas').value.trim();
-      const programRaw = document.getElementById('selectProgramTugas').value;
-      const tutor = document.getElementById('selectTutorTugas').value;
-      const deadline = document.getElementById('inputDeadlineTugas').value.trim();
-      const targetSiswa = document.getElementById('inputJumlahSiswaTugas').value;
-      const deskripsi = document.getElementById('inputDeskripsiTugas').value.trim() || 'Modul latihan soal bimbel.';
-
-      if (!judul || !deadline) {
-        alert('Harap isi judul dan batas waktu tugas!');
-        return;
-      }
-
-      // Ekstrak jenjang
-      let jenjang = 'SD';
-      let badgeClass = 'badge-level';
-      if (programRaw.includes('SMP')) {
-        jenjang = 'SMP';
-        badgeClass = 'badge-level badge-smp';
-      }
-
-      // Tambahkan baris tugas baru ke tabel secara visual
-      const tbody = document.getElementById('listTugasBody');
-      const tr = document.createElement('tr');
-      tr.setAttribute('data-level', jenjang);
-      tr.innerHTML = `
-        <td>
-          <div class="fw-bold text-dark">${judul}</div>
-          <div class="small text-muted">${deskripsi}</div>
-        </td>
-        <td>
-          <span class="${badgeClass}">${jenjang}</span>
-          <div class="small text-muted mt-1">${programRaw.split('(')[0].trim()}</div>
-        </td>
-        <td>
-          <div class="fw-semibold">${tutor}</div>
-          <div class="small text-muted">Pengajar</div>
-        </td>
-        <td>
-          <span class="text-danger fw-semibold small"><i class="bi bi-clock-history me-1"></i>${deadline}</span>
-        </td>
-        <td>
-          <div class="d-flex justify-content-between align-items-center small mb-1">
-            <span class="fw-bold">0/${targetSiswa} Siswa</span>
-            <span class="text-muted">0%</span>
-          </div>
-          <div class="task-progress-track">
-            <div class="task-progress-bar bg-primary" style="width: 5%;"></div>
-          </div>
-        </td>
-        <td class="text-end">
-          <span class="badge-status badge-status-belum">Berjalan</span>
-        </td>
-      `;
-
-      tbody.insertBefore(tr, tbody.firstChild);
-
-      // Kirim ke backend jika tersedia
-      fetch('/api/assignments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: judul,
-          tutor_id: 1,
-          due_date: deadline,
-          description: deskripsi,
-          total_students: parseInt(targetSiswa) || 8,
-          submitted_count: 0,
-          status: 'Berjalan'
-        })
-      }).catch(() => {});
-
-      // Update counter tugas di KPI card
-      const totalTugasEl = document.getElementById('kpiTugasCount');
-      const currentCount = parseInt(totalTugasEl.textContent) || 4;
-      totalTugasEl.textContent = `${currentCount + 1} Tugas Aktif`;
-
-      // Tutup modal dan reset
-      const modalEl = document.getElementById('modalTugasBaru');
-      const modalInstance = bootstrap.Modal.getInstance(modalEl);
-      if (modalInstance) modalInstance.hide();
-      document.getElementById('formBeriTugas').reset();
-
-      alert(`Tugas "${judul}" berhasil diterbitkan untuk siswa!`);
-    }
-
-    // 7. Filter Tugas berdasarkan Jenjang
-    function filterTugasByJenjang(selectedJenjang) {
-      const rows = document.querySelectorAll('#listTugasBody tr');
-      rows.forEach(row => {
-        const rowLevel = row.getAttribute('data-level');
-        if (selectedJenjang === 'semua' || rowLevel === selectedJenjang) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
-      });
     }
 
     // 8. Modal & Koneksi Database Neon PostgreSQL
